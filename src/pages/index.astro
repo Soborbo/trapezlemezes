@@ -57,7 +57,7 @@ const colors = [
   { src: feketeTrapez, name: 'Fekete', ral: 'RAL 9005', price: '2 640 Ft/nm' },
   { src: kekTrapez, name: 'Kék', ral: 'RAL 5010', price: '2 640 Ft/nm' },
   { src: zoldTrapez, name: 'Zöld', ral: 'RAL 6005', price: '2 640 Ft/nm' },
-  { src: narancsTrapez, name: 'Narancssárga', ral: 'RAL 2000', price: '2 249 Ft/nm', badge: 'Akciós' },
+  { src: narancsTrapez, name: 'Narancssárga', ral: 'RAL 2000', price: '2 640 Ft/nm' },
 ];
 
 // FAQ data
@@ -238,25 +238,6 @@ const optimizedGyartosorBg = await getImage({
             </svg>
             <span class="review-author">Márkné Melinda E.</span>
           </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Promo Section with Orange Product -->
-  <section class="promo-section">
-    <div class="container">
-      <div class="promo-grid">
-        <div class="promo-image">
-          <ContentImage src={narancsTrapez} alt="Narancssárga trapézlemez" />
-        </div>
-        <div class="promo-content">
-          <div class="promo-badge">AKCIÓ!</div>
-          <p class="promo-text">
-            0.6mm-es új, narancssárga (RAL2000) trapézlemez most csak
-          </p>
-          <p class="promo-price">2249 Ft /nm!</p>
-          <p class="promo-urgency">Amíg a készlet tart!</p>
         </div>
       </div>
     </div>
@@ -1258,72 +1239,6 @@ const optimizedGyartosorBg = await getImage({
     font-size: 0.85rem;
     color: var(--text-dark);
     font-weight: 600;
-  }
-
-  /* ===================================
-     PROMO SECTION
-     =================================== */
-  .promo-section {
-    padding: 60px 20px;
-    background: linear-gradient(135deg, var(--accent-orange) 0%, #e67e22 100%);
-  }
-
-  @media (max-width: 768px) {
-    .promo-section {
-      padding: 40px 20px;
-    }
-  }
-
-  .promo-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.5fr;
-    gap: 40px;
-    align-items: center;
-    max-width: 900px;
-    margin: 0 auto;
-  }
-
-  @media (max-width: 768px) {
-    .promo-grid {
-      grid-template-columns: 1fr;
-      text-align: center;
-    }
-  }
-
-  .promo-image :global(img) {
-    max-width: 100%;
-    border-radius: 8px;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
-  }
-
-  .promo-badge {
-    display: inline-block;
-    background: var(--white);
-    color: var(--accent-orange);
-    padding: 8px 20px;
-    border-radius: 4px;
-    font-weight: 700;
-    font-size: 1rem;
-    margin-bottom: 16px;
-  }
-
-  .promo-text {
-    font-size: 1.2rem;
-    color: var(--white);
-    margin-bottom: 8px;
-  }
-
-  .promo-price {
-    font-size: 2.5rem;
-    font-weight: 700;
-    color: var(--white);
-    margin-bottom: 8px;
-  }
-
-  .promo-urgency {
-    font-size: 1rem;
-    color: var(--white);
-    opacity: 0.9;
   }
 
   /* ===================================

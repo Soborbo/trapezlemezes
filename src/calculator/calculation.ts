@@ -20,9 +20,6 @@ export const basePrices: Record<string, number> = {
 
   /** Speciális (horganyzott natúr) Ft/m² */
   special: 2240,
-
-  /** Akciós narancssárga Ft/m² */
-  promo: 2249,
 };
 
 // ============================================
