@@ -64,7 +64,7 @@ export interface ColorOption {
   /** Kép fájlnév a src/assets/images/ mappából */
   image: string;
   /** Szín típus - befolyásolja az árat */
-  type: 'standard' | 'premium' | 'special' | 'promo';
+  type: 'standard' | 'premium' | 'special';
   /** Elérhető-e jelenleg */
   available: boolean;
 }
@@ -123,7 +123,7 @@ export const colors: ColorOption[] = [
     label: 'Narancssárga',
     ral: 'RAL 2000',
     image: 'narancssarga-trapezlemez.jpg',
-    type: 'promo',
+    type: 'standard',
     available: true,
   },
   {
