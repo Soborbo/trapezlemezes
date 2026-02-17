@@ -18,6 +18,10 @@ export default defineConfig({
   },
   redirects: {
     '/trapezlemez-arak/': '/trapezlemez/',
+    '/t12-helyett-t18/': '/trapezlemez/t12-trapezlemez/',
+    '/t14-helyett-t18/': '/trapezlemez/t14-trapezlemez/',
+    '/t20-helyett-t18/': '/trapezlemez/t20-trapezlemez/',
+    '/t25-helyett-t18/': '/trapezlemez/t25-trapezlemez/',
   },
   integrations: [
     sitemap({

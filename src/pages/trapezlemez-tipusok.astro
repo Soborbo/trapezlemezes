@@ -251,6 +251,44 @@ const extraSchema = {
         <TrapezlemezCalculator />
       </section>
 
+      <!-- Profilok részletesen -->
+      <section class="content-section">
+        <h2>Trapézlemez profilok részletesen</h2>
+        <p>Minden profiltípusról részletes leírást, árat és összehasonlítást találsz az alábbi oldalakon:</p>
+        <div class="profile-links-grid">
+          <a href="/trapezlemez/t8-trapezlemez/" class="profile-link">
+            <span class="profile-link-name">T8</span>
+            <span class="profile-link-height">8mm</span>
+            <span class="profile-link-desc">Falburkolat, könnyű kerítés</span>
+          </a>
+          <a href="/trapezlemez/t12-trapezlemez/" class="profile-link">
+            <span class="profile-link-name">T12</span>
+            <span class="profile-link-height">12mm</span>
+            <span class="profile-link-desc">Kerítés, könnyű tető</span>
+          </a>
+          <a href="/trapezlemez/t14-trapezlemez/" class="profile-link">
+            <span class="profile-link-name">T14</span>
+            <span class="profile-link-height">14mm</span>
+            <span class="profile-link-desc">Kerítés, garázstető</span>
+          </a>
+          <a href="/trapezlemez/t20-trapezlemez/" class="profile-link">
+            <span class="profile-link-name">T20</span>
+            <span class="profile-link-height">20mm</span>
+            <span class="profile-link-desc">Családi ház tető</span>
+          </a>
+          <a href="/trapezlemez/t25-trapezlemez/" class="profile-link">
+            <span class="profile-link-name">T25</span>
+            <span class="profile-link-height">25mm</span>
+            <span class="profile-link-desc">Ipari épületek</span>
+          </a>
+          <a href="/trapezlemez/t35-trapezlemez/" class="profile-link">
+            <span class="profile-link-name">T35</span>
+            <span class="profile-link-height">35mm</span>
+            <span class="profile-link-desc">Ipari csarnokok</span>
+          </a>
+        </div>
+      </section>
+
       <!-- Experience -->
       <ExperienceBlock text="A legtöbb magyar kereskedő a legolcsóbb lemezt kínálja: 0.4mm, ismeretlen acélminőség, minimális garancia. Mi más utat választottunk: svéd acélból, vastagabb lemezből, saját gyártásból dolgozunk. Nem azért, mert drágábbak akarunk lenni – hanem mert tudjuk, hogy egy tető 20-30 évre készül, és a vastagság az, ami ezt lehetővé teszi." />
 
@@ -577,6 +615,47 @@ const extraSchema = {
     border-left: 3px solid var(--color-primary);
   }
 
+  /* Profile links */
+  .profile-links-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-md);
+  }
+
+  .profile-link {
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-md);
+    background: var(--color-bg-light);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    border: 2px solid transparent;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .profile-link:hover {
+    border-color: var(--color-primary);
+    background: var(--color-white);
+  }
+
+  .profile-link-name {
+    font-size: var(--font-size-xl);
+    font-weight: 800;
+    color: var(--color-primary-dark);
+  }
+
+  .profile-link-height {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin-bottom: 4px;
+  }
+
+  .profile-link-desc {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+  }
+
   /* FAQ */
   .faq-item {
     background: var(--color-bg-light);
@@ -645,6 +724,10 @@ const extraSchema = {
 
     .hero-section h1 br {
       display: none;
+    }
+
+    .profile-links-grid {
+      grid-template-columns: repeat(2, 1fr);
     }
   }
 

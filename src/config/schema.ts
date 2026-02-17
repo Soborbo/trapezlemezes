@@ -266,3 +266,56 @@ export function getBreadcrumbSchema(items: Array<{ name: string; url: string }>)
     })),
   };
 }
+
+/**
+ * Profil termékoldal schema generátor
+ *
+ * Minden TX termékoldal kap:
+ * 1. Product schema a TX profilra (piaci ár, ajánlatkéréssel elérhető)
+ * 2. T18 Product schema isSimilarTo kapcsolattal (amit tényleg árulunk)
+ */
+export function getProfilePageSchema(profile: {
+  id: string;
+  name: string;
+  description: string;
+  marketPrice: number;
+  profileHeight: number;
+}) {
+  return [
+    {
+      '@type': 'Product',
+      '@id': `${siteUrl}/#product-${profile.id.toLowerCase()}`,
+      name: `${profile.id} trapézlemez`,
+      description: profile.description,
+      category: 'Trapézlemez',
+      additionalProperty: [
+        {
+          '@type': 'PropertyValue',
+          name: 'Profilmagasság',
+          value: `${profile.profileHeight}mm`,
+        },
+      ],
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'HUF',
+        price: String(profile.marketPrice),
+        unitCode: 'MTK',
+        unitText: 'm²',
+        availability: 'https://schema.org/InStock',
+        priceValidUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        seller: {
+          '@id': `${siteUrl}/#organization`,
+        },
+      },
+      isSimilarTo: {
+        '@id': `${siteUrl}/#product-t18-05`,
+      },
+    },
+    {
+      ...productT18_05Schema,
+      isSimilarTo: {
+        '@id': `${siteUrl}/#product-${profile.id.toLowerCase()}`,
+      },
+    },
+  ];
+}

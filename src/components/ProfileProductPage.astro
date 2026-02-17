@@ -1,0 +1,701 @@
+---
+/**
+ * ProfileProductPage - Újrafelhasználható termékoldal template
+ *
+ * Minden TX profil (T8, T12, T14, T20, T25, T35) termékoldala
+ * ebből a template-ből épül fel, a profiles.ts adataival.
+ */
+import Layout from '../layouts/Layout.astro';
+import BreadcrumbNav from './BreadcrumbNav.astro';
+import ExperienceBlock from './ExperienceBlock.astro';
+import TrustSignals from './TrustSignals.astro';
+import CtaBox from './CtaBox.astro';
+import { getFaqSchema, getBreadcrumbSchema, getProfilePageSchema } from '../config/schema';
+import { SITE_CONFIG } from '../config/site';
+import type { ProfileData } from '../config/profiles';
+import { colors } from '../calculator/config';
+import { basePrices } from '../calculator/calculation';
+
+interface Props {
+  profile: ProfileData;
+}
+
+const { profile } = Astro.props;
+
+const breadcrumbItems = [
+  { label: 'Trapézlemez', href: '/trapezlemez/' },
+  { label: `${profile.id} trapézlemez` },
+];
+
+const faqSchema = getFaqSchema(profile.faqs);
+const breadcrumbSchema = getBreadcrumbSchema([
+  { name: 'Főoldal', url: '/' },
+  { name: 'Trapézlemez', url: '/trapezlemez/' },
+  { name: `${profile.id} trapézlemez`, url: `/trapezlemez/${profile.slug}/` },
+]);
+
+const profileSchemas = getProfilePageSchema({
+  id: profile.id,
+  name: `${profile.id} trapézlemez`,
+  description: profile.description,
+  marketPrice: profile.marketPrice,
+  profileHeight: profile.profileHeight,
+});
+
+const extraSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [faqSchema, breadcrumbSchema, ...profileSchemas],
+};
+
+const t18Price = basePrices.standard;
+const priceDiff = profile.marketPrice > t18Price
+  ? `${Math.round(((profile.marketPrice - t18Price) / t18Price) * 100)}%-kal drágább`
+  : `${Math.round(((t18Price - profile.marketPrice) / profile.marketPrice) * 100)}%-kal drágább a T18`;
+
+const availableColors = colors.filter(c => c.available);
+---
+
+<Layout title={profile.seoTitle} description={profile.seoDescription} extraSchema={extraSchema}>
+  <div class="page-container">
+    <BreadcrumbNav items={breadcrumbItems} />
+
+    <article class="profile-page">
+      <!-- Hero -->
+      <header class="hero-section">
+        <div class="hero-badge">{profile.id} profil · {profile.profileHeight}mm bordamagasság</div>
+        <h1>{profile.h1}</h1>
+        <p class="hero-lead">{profile.heroLead}</p>
+        <div class="hero-actions">
+          <a href={`tel:${SITE_CONFIG.phoneRaw}`} class="btn btn-accent btn-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Kérjen ajánlatot: {SITE_CONFIG.phone}
+          </a>
+          <a href="/kalkulator" class="btn btn-primary btn-lg">Online árkalkulátor</a>
+        </div>
+      </header>
+
+      <!-- Termék adatlap -->
+      <section class="content-section" id="adatlap">
+        <h2>{profile.id} trapézlemez – műszaki adatok</h2>
+        <p>{profile.description}</p>
+
+        <div class="specs-grid">
+          <div class="spec-card">
+            <div class="spec-label">Profilmagasság</div>
+            <div class="spec-value">{profile.profileHeight}mm</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-label">Vastagság (piaci)</div>
+            <div class="spec-value">{profile.typicalThickness}</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-label">Hasznos szélesség</div>
+            <div class="spec-value">{profile.coverWidth}</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-label">Szelementávolság</div>
+            <div class="spec-value">{profile.typicalSpan}</div>
+          </div>
+          <div class="spec-card spec-card--price">
+            <div class="spec-label">Piaci ár (tájékoztató)</div>
+            <div class="spec-value">{profile.marketPriceRange}</div>
+          </div>
+          <div class="spec-card spec-card--t18">
+            <div class="spec-label">T18 0.5mm nálunk</div>
+            <div class="spec-value">{new Intl.NumberFormat('hu-HU').format(t18Price)} Ft/m²-tól</div>
+          </div>
+        </div>
+
+        <h3>Jellemző felhasználás</h3>
+        <ul class="use-list">
+          {profile.commonUses.map(use => (
+            <li>{use}</li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- Előnyök és korlátok -->
+      <section class="content-section" id="jellemzok">
+        <h2>Miben jó a {profile.id}, és mik a korlátai?</h2>
+
+        <div class="pros-cons-grid">
+          <div class="pros-card">
+            <h3>Erősségek</h3>
+            <ul>
+              {profile.strengths.map(s => (
+                <li><span class="icon-check">&#10003;</span> {s}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="cons-card">
+            <h3>Korlátok</h3>
+            <ul>
+              {profile.limitations.map(l => (
+                <li><span class="icon-x">&#10007;</span> {l}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Miért T18? -->
+      <section class="content-section t18-section" id="t18-alternativa">
+        <h2>Miért érdemes T18 0.5mm-et választani a {profile.id} helyett?</h2>
+        <p>
+          A mi T18 0.5mm lemezünk svéd SSAB acélból készül, 48 óra alatt, méretre vágva, 20 év garanciával.
+          {profile.marketPrice > t18Price
+            ? `A ${profile.id} piaci ára (${profile.marketPriceRange}) magasabb, mint a mi T18 0.5mm lemezünk (${new Intl.NumberFormat('hu-HU').format(t18Price)} Ft/m²) – vagyis olcsóbban kapsz erősebb lemezt.`
+            : `Bár a ${profile.id} piaci ára (${profile.marketPriceRange}) alacsonyabb, a T18 0.5mm erősebb, tartósabb, és a szerkezeti összköltségben az árkülönbség megtérül.`
+          }
+        </p>
+
+        <div class="t18-reasons">
+          {profile.whyT18.map((reason, i) => (
+            <div class="t18-reason">
+              <span class="reason-num">{i + 1}</span>
+              <p>{reason}</p>
+            </div>
+          ))}
+        </div>
+
+        <div class="t18-highlight">
+          <div class="t18-highlight-header">
+            <span class="t18-tag">Ajánlatunk</span>
+            <span class="t18-name">T18 trapézlemez 0.5mm</span>
+          </div>
+          <div class="t18-highlight-body">
+            <div class="t18-price">{new Intl.NumberFormat('hu-HU').format(t18Price)} Ft/m²-tól</div>
+            <ul class="t18-features">
+              <li>Svéd SSAB acél</li>
+              <li>48 óra gyártás</li>
+              <li>20 év garancia</li>
+              <li>12 szín + famintás</li>
+              <li>Méretre vágva</li>
+            </ul>
+            <div class="t18-cta-row">
+              <a href={`tel:${SITE_CONFIG.phoneRaw}`} class="btn btn-accent">Ajánlatkérés: {SITE_CONFIG.phone}</a>
+              <a href="/trapezlemez/" class="btn btn-primary">Színek és árak</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mikor kell mégis TX? -->
+      <section class="content-section honesty-section">
+        <h2>Mikor válaszd mégis a {profile.id}-t?</h2>
+        <div class="honesty-box">
+          <p>{profile.whenNeeded}</p>
+          <p class="honesty-note">
+            Ha nem vagy biztos, hívj minket – segítünk eldönteni, melyik profil és vastagság a legjobb a te projektedhez.
+          </p>
+        </div>
+      </section>
+
+      <!-- Elérhető színek -->
+      <section class="content-section" id="szinek">
+        <h2>Elérhető színek</h2>
+        <p>
+          A T18 lemezünk {availableColors.length} színben elérhető, méretre vágva, 48 óra alatt.
+          A {profile.id} profilt ajánlatkérés alapján tudjuk szállítani.
+        </p>
+        <div class="color-chips">
+          {availableColors.map(c => (
+            <a href="/trapezlemez/" class="color-chip">
+              <span class="color-name">{c.label}</span>
+              {c.ral && <span class="color-ral">{c.ral}</span>}
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <!-- Experience -->
+      <ExperienceBlock text={`Sok vásárlónk eredetileg ${profile.id} trapézlemezt keresett. Miután megismertettük velük a T18 0.5mm előnyeit – erősebb anyag, olcsóbb összköltség, 20 év garancia – a legtöbben T18-at választottak. Hívjon, és segítünk az Ön projektjéhez is megtalálni a legjobb megoldást.`} />
+
+      <!-- FAQ -->
+      <section class="content-section faq-section">
+        <h2>Gyakran ismételt kérdések – {profile.id} trapézlemez</h2>
+        {profile.faqs.map(faq => (
+          <details class="faq-item">
+            <summary>{faq.question}</summary>
+            <div class="faq-answer">
+              <p>{faq.answer}</p>
+            </div>
+          </details>
+        ))}
+      </section>
+
+      <!-- Trust Signals -->
+      <TrustSignals />
+
+      <!-- CTA -->
+      <div class="cta-wrapper">
+        <CtaBox title={`Kérdése van a ${profile.id} trapézlemezről? Segítünk!`} />
+      </div>
+    </article>
+  </div>
+</Layout>
+
+<style>
+  .page-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 var(--spacing-md);
+  }
+
+  .profile-page {
+    padding-bottom: var(--spacing-3xl);
+  }
+
+  /* Hero */
+  .hero-section {
+    padding: var(--spacing-2xl) 0 var(--spacing-xl);
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: var(--color-bg-light);
+    color: var(--color-primary-dark);
+    padding: 4px 14px;
+    border-radius: var(--radius-full);
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: var(--spacing-md);
+    letter-spacing: 0.02em;
+  }
+
+  .hero-section h1 {
+    font-size: clamp(1.4rem, 3.5vw, 2rem);
+    color: var(--color-primary-dark);
+    line-height: 1.3;
+    margin-bottom: var(--spacing-md);
+  }
+
+  .hero-lead {
+    font-size: var(--font-size-base);
+    color: var(--color-text-light);
+    line-height: 1.7;
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+  }
+
+  /* Content Sections */
+  .content-section {
+    margin-bottom: var(--spacing-2xl);
+  }
+
+  .content-section h2 {
+    font-size: var(--font-size-2xl);
+    color: var(--color-primary-dark);
+    margin-bottom: var(--spacing-md);
+    padding-bottom: var(--spacing-sm);
+    border-bottom: 3px solid var(--color-primary);
+  }
+
+  .content-section h3 {
+    font-size: var(--font-size-lg);
+    color: var(--color-primary-dark);
+    margin: var(--spacing-lg) 0 var(--spacing-sm);
+  }
+
+  .content-section p {
+    font-size: 1rem;
+    color: var(--color-text-light);
+    line-height: 1.7;
+    margin-bottom: var(--spacing-md);
+  }
+
+  /* Specs grid */
+  .specs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-sm);
+    margin: var(--spacing-lg) 0;
+  }
+
+  .spec-card {
+    background: var(--color-bg-light);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    text-align: center;
+  }
+
+  .spec-label {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .spec-value {
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .spec-card--price {
+    border: 2px solid var(--color-border);
+  }
+
+  .spec-card--t18 {
+    background: var(--color-primary);
+    color: var(--color-white);
+  }
+
+  .spec-card--t18 .spec-label {
+    color: rgba(255,255,255,0.8);
+  }
+
+  .spec-card--t18 .spec-value {
+    color: var(--color-white);
+  }
+
+  /* Use list */
+  .use-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-xs);
+  }
+
+  .use-list li {
+    padding: var(--spacing-sm) var(--spacing-md);
+    padding-left: calc(var(--spacing-md) + 20px);
+    background: var(--color-bg-light);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+    position: relative;
+  }
+
+  .use-list li::before {
+    content: '\2192';
+    position: absolute;
+    left: var(--spacing-md);
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  /* Pros/Cons */
+  .pros-cons-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-lg);
+  }
+
+  .pros-card, .cons-card {
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+  }
+
+  .pros-card {
+    background: #e8f5e9;
+    border: 2px solid #4caf50;
+  }
+
+  .cons-card {
+    background: #fff3e0;
+    border: 2px solid #ff9800;
+  }
+
+  .pros-card h3, .cons-card h3 {
+    margin-top: 0;
+    font-size: var(--font-size-base);
+  }
+
+  .pros-card h3 { color: #2e7d32; }
+  .cons-card h3 { color: #e65100; }
+
+  .pros-card ul, .cons-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .pros-card li, .cons-card li {
+    padding: var(--spacing-xs) 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+    line-height: 1.5;
+    display: flex;
+    gap: var(--spacing-xs);
+    align-items: flex-start;
+  }
+
+  .icon-check { color: #2e7d32; font-weight: 700; flex-shrink: 0; }
+  .icon-x { color: #e65100; font-weight: 700; flex-shrink: 0; }
+
+  /* T18 section */
+  .t18-section {
+    background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-xl);
+    border: 2px solid var(--color-primary);
+  }
+
+  .t18-section h2 {
+    border-bottom-color: var(--color-primary-dark);
+  }
+
+  .t18-reasons {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    margin: var(--spacing-lg) 0;
+  }
+
+  .t18-reason {
+    display: flex;
+    gap: var(--spacing-md);
+    align-items: flex-start;
+    background: var(--color-white);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+  }
+
+  .reason-num {
+    width: 28px;
+    height: 28px;
+    background: var(--color-primary);
+    color: var(--color-white);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .t18-reason p {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    line-height: 1.5;
+  }
+
+  /* T18 highlight card */
+  .t18-highlight {
+    background: var(--color-white);
+    border: 2px solid var(--color-primary);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-top: var(--spacing-lg);
+  }
+
+  .t18-highlight-header {
+    background: var(--color-primary);
+    color: var(--color-white);
+    padding: var(--spacing-md) var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .t18-tag {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.9;
+  }
+
+  .t18-name {
+    font-size: var(--font-size-xl);
+    font-weight: 800;
+  }
+
+  .t18-highlight-body {
+    padding: var(--spacing-lg);
+  }
+
+  .t18-price {
+    font-size: var(--font-size-2xl);
+    font-weight: 800;
+    color: var(--color-primary-dark);
+    margin-bottom: var(--spacing-md);
+  }
+
+  .t18-features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--spacing-lg);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-xs);
+  }
+
+  .t18-features li {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+    padding-left: 20px;
+    position: relative;
+  }
+
+  .t18-features li::before {
+    content: '\2713';
+    position: absolute;
+    left: 0;
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  .t18-cta-row {
+    display: flex;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+  }
+
+  /* Honesty section */
+  .honesty-box {
+    background: #fff8e1;
+    border-left: 4px solid #f59e0b;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    padding: var(--spacing-lg);
+  }
+
+  .honesty-box p {
+    color: var(--color-text);
+  }
+
+  .honesty-note {
+    font-style: italic;
+    font-size: var(--font-size-sm) !important;
+    margin-bottom: 0 !important;
+  }
+
+  /* Color chips */
+  .color-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-md);
+  }
+
+  .color-chip {
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--color-bg-light);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: background 0.15s;
+    border: 1px solid var(--color-border);
+  }
+
+  .color-chip:hover {
+    background: var(--color-white);
+    border-color: var(--color-primary);
+  }
+
+  .color-name {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .color-ral {
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+  }
+
+  /* FAQ */
+  .faq-item {
+    background: var(--color-bg-light);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-sm);
+    overflow: hidden;
+  }
+
+  .faq-item summary {
+    padding: var(--spacing-md) var(--spacing-lg);
+    font-weight: 600;
+    color: var(--color-primary-dark);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--font-size-sm);
+  }
+
+  .faq-item summary::-webkit-details-marker { display: none; }
+
+  .faq-item summary::after {
+    content: '+';
+    font-size: var(--font-size-xl);
+    color: var(--color-primary);
+    font-weight: 300;
+  }
+
+  .faq-item[open] summary::after { content: '-'; }
+
+  .faq-answer {
+    padding: 0 var(--spacing-lg) var(--spacing-md);
+  }
+
+  .faq-answer p {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* CTA wrapper */
+  .cta-wrapper {
+    margin-top: var(--spacing-2xl);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .specs-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pros-cons-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .use-list {
+      grid-template-columns: 1fr;
+    }
+
+    .t18-features {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-actions {
+      flex-direction: column;
+    }
+
+    .hero-actions .btn {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .t18-section {
+      padding: var(--spacing-md);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .specs-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .t18-cta-row {
+      flex-direction: column;
+    }
+
+    .t18-cta-row .btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
